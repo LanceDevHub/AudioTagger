@@ -93,31 +93,35 @@ public class Main {
 
             if (mode == MenuMode.VIEW) {
 
+                assert audioFile != null;
                 System.out.printf("""
                     =========== VIEW TAGS: %s ===========
                     1) Artist   2) Album   3) Title
 
                     4) Edit Tags
                     5) Open New Track
-                    6) Exit
+                    6) Rename File by Tag
+                    7) Exit
 
                     """, audioFile.getFile().getName());
 
             } else {
 
+                assert audioFile != null;
                 System.out.printf("""
                     =========== EDIT TAGS: %s ===========
                     1) Artist   2) Album   3) Title
 
                     4) View Tags
                     5) Open New Track
-                    6) Exit
+                    6) Rename File by Tag
+                    7) Exit
 
                     """, audioFile.getFile().getName());
 
             }
 
-            System.out.print("Select an option [1-6]: ");
+            System.out.print("Select an option [1-7]: ");
             int choice = getIntInput(scanner);
 
             switch (choice) {
@@ -175,6 +179,10 @@ public class Main {
                 }
 
                 case 6 -> {
+                    audioFile = renameFileByTag(audioFile); // rename file by Tag
+                }
+
+                case 7 -> {
                     return true; // quit
                 }
 
@@ -185,6 +193,53 @@ public class Main {
         return quit;
     }
 
+
+    static AudioFile renameFileByTag(AudioFile audioFile) {
+        String artist = audioFile.getTag().getFirst(FieldKey.ARTIST);
+        String title = audioFile.getTag().getFirst(FieldKey.TITLE);
+
+        if (artist.isBlank() || title.isBlank()) {
+            printHighlight("Artist and title must be set before renaming.");
+            return audioFile;
+        }
+
+        // Windows does not accept those symbols
+        artist = artist.replaceAll("[\\\\/:*?\"<>|]", "");
+        title = title.replaceAll("[\\\\/:*?\"<>|]", "");
+
+        File oldFile = audioFile.getFile();
+
+        String extension =
+                oldFile.getName().substring(oldFile.getName().lastIndexOf('.'));
+
+
+        String newFileName = artist + " - " + title + extension;
+
+        File newFile = new File(
+                oldFile.getParent(),
+                newFileName
+        );
+
+        if (newFile.exists()) {
+            printHighlight("A file with that name already exists.");
+            return audioFile;
+        }
+
+        boolean success = oldFile.renameTo(newFile);
+
+        if (success) {
+            printHighlight("File renamed to: " + newFileName);
+
+            try {
+                return AudioFileIO.read(newFile);
+            } catch (Exception e) {
+                printHighlight("Failed to reload file: " + e.getMessage());
+                return audioFile;
+            }
+        }
+
+        return audioFile;
+    }
 
 
     static void updateTag(
