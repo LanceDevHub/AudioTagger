@@ -13,7 +13,7 @@ import java.util.logging.LogManager;
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
 
-    static final String FILEFOLDER = "C:\\Users\\leona\\Desktop\\music";
+    static final String FILEFOLDER = "src/demoTracks";
 
     enum MenuMode {
         VIEW,
