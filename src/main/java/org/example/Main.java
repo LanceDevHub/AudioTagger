@@ -3,19 +3,11 @@ package org.example;
 
 import org.jaudiotagger.audio.AudioFile;
 import org.jaudiotagger.audio.AudioFileIO;
-import org.jaudiotagger.audio.exceptions.*;
 import org.jaudiotagger.tag.FieldKey;
-import org.jaudiotagger.tag.TagException;
-
-import java.util.Objects;
-import java.util.logging.Level;
-import java.util.logging.LogManager;
-import java.util.logging.Logger;
-
 
 import java.io.File;
-import java.io.IOException;
 import java.util.Scanner;
+import java.util.logging.LogManager;
 
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
@@ -23,13 +15,42 @@ public class Main {
 
     static final String FILEFOLDER = "C:\\Users\\leona\\Desktop\\music";
 
+    enum MenuMode {
+        VIEW,
+        EDIT
+    }
 
-    static void printHighlight() {
+
+    static void printHighlight(String str) {
         System.out.println("********************************************************************");
+        System.out.println(str);
+        System.out.println("********************************************************************");
+    }
+
+    static String displayTag(String value) {
+        return value.isBlank() ? "not set" : value;
+    }
+
+    static int getIntInput(Scanner scanner) {
+
+        while (true) {
+
+            if (!scanner.hasNextInt()) {
+                System.out.print("Please enter a number: ");
+                scanner.nextLine(); // remove invalid input
+                continue;
+            }
+
+            int value = scanner.nextInt(); // consume newline
+            scanner.nextLine();
+
+            return value;
+        }
     }
 
 
     static AudioFile getAudioFile(Scanner scanner) {
+        int choice;
 
         try {
             File folder = new File(FILEFOLDER);
@@ -47,8 +68,8 @@ public class Main {
             }
 
             System.out.print("Select track [1-" + files.length + "]: ");
-            int choice = scanner.nextInt();
-            scanner.nextLine();
+
+            choice = getIntInput(scanner);
 
             if (choice < 1 || choice > files.length) {
                 System.out.println("Invalid selection.");
@@ -63,121 +84,108 @@ public class Main {
         }
     }
 
+    static boolean trackMenu(Scanner scanner, AudioFile audioFile) {
 
-
-    static boolean getProperties(Scanner scanner, AudioFile audioFile) {
-        boolean keepRunning = true;
+        MenuMode mode = MenuMode.VIEW;
         boolean quit = false;
 
-        while (keepRunning) {
-            System.out.printf("""
-                        =========== VIEW TAGS: %s ===========
-                        1) Artist   2) Album   3) Title
-                        
-                        4) Edit Tags
-                        5) Open New Track
-                        6) Exit
-                        
-                        """, audioFile.getFile().getName());
+        while (!quit) {
+
+            if (mode == MenuMode.VIEW) {
+
+                System.out.printf("""
+                    =========== VIEW TAGS: %s ===========
+                    1) Artist   2) Album   3) Title
+
+                    4) Edit Tags
+                    5) Open New Track
+                    6) Exit
+
+                    """, audioFile.getFile().getName());
+
+            } else {
+
+                System.out.printf("""
+                    =========== EDIT TAGS: %s ===========
+                    1) Artist   2) Album   3) Title
+
+                    4) View Tags
+                    5) Open New Track
+                    6) Exit
+
+                    """, audioFile.getFile().getName());
+
+            }
+
             System.out.print("Select an option [1-6]: ");
-            int choice = scanner.nextInt();
-            scanner.nextLine(); // consume left behind lines/characters
-            System.out.println("");
+            int choice = getIntInput(scanner);
 
             switch (choice) {
+
                 case 1 -> {
-                    String currArtist = audioFile.getTag().getFirst(FieldKey.ARTIST);
-                    printHighlight();
-                    System.out.printf("Artist of current song is: %s\n", currArtist.isEmpty() ? "not set" : currArtist);
-                    printHighlight();
+                    if (mode == MenuMode.VIEW) {
+                        String currArtist = audioFile.getTag().getFirst(FieldKey.ARTIST);
+                        String message = "Artist of current song is: " + displayTag(currArtist);
+                        printHighlight(message);
+
+                    } else {
+                        System.out.print("New Artist: ");
+                        updateTag(audioFile,
+                                FieldKey.ARTIST,
+                                scanner.nextLine());
+                    }
                 }
 
                 case 2 -> {
-                    String currAlbum = audioFile.getTag().getFirst(FieldKey.ALBUM);
-                    printHighlight();
-                    System.out.printf("Album of current song is: %s\n", currAlbum.isEmpty() ? "not set" : currAlbum);
-                    printHighlight();
+                    if (mode == MenuMode.VIEW) {
+                        String currAlbum = audioFile.getTag().getFirst(FieldKey.ALBUM);
+                        String message = "Album of current song is: " + displayTag(currAlbum);
+                        printHighlight(message);
+
+                    } else {
+                        System.out.print("New Album: ");
+                        updateTag(audioFile,
+                                FieldKey.ALBUM,
+                                scanner.nextLine());
+                    }
                 }
 
                 case 3 -> {
-                    String currTitle = audioFile.getTag().getFirst(FieldKey.TITLE);
-                    printHighlight();
-                    System.out.printf("Title of current song is: %s\n", currTitle.isEmpty() ? "not set" : currTitle);
-                    printHighlight();
+                    if (mode == MenuMode.VIEW) {
+                        String currTitle = audioFile.getTag().getFirst(FieldKey.TITLE);
+                        String message = "Title of current song is: " + displayTag(currTitle);
+                        printHighlight(message);
+
+                    } else {
+                        System.out.print("New Title: ");
+                        updateTag(audioFile,
+                                FieldKey.TITLE,
+                                scanner.nextLine());
+                    }
                 }
 
                 case 4 -> {
-                    return setProperties(scanner, audioFile);
+                    mode = (mode == MenuMode.VIEW)
+                            ? MenuMode.EDIT
+                            : MenuMode.VIEW;
                 }
 
-                case 5 -> keepRunning = false;
+                case 5 -> {
+                    return false; // open new track
+                }
 
                 case 6 -> {
-                    keepRunning = false;
-                    quit = true;
+                    return true; // quit
                 }
 
-                default -> System.out.println("Wrong input given...\n\n");
+                default -> printHighlight("Invalid option selected.");
             }
         }
+
         return quit;
     }
 
-    static boolean setProperties(Scanner scanner, AudioFile audioFile) {
-        boolean keepRunning = true;
-        boolean quit = false;
 
-        while (keepRunning) {
-            System.out.printf("""
-                        =========== EDIT TAGS: %s ===========
-                        1) Artist   2) Album   3) Title
-                        
-                        4) View Tags
-                        5) Open New Track
-                        6) Exit
-                        
-                        """, audioFile.getFile().getName());
-            System.out.print("Select an option [1-6]: ");
-            int choice = scanner.nextInt();
-            scanner.nextLine(); // consume left behind lines/characters
-            System.out.println("");
-
-            switch (choice) {
-                case 1 -> {
-                    System.out.print("What's the new Artist?: ");
-                    String newArtist = scanner.nextLine();
-                    updateTag(audioFile, FieldKey.ARTIST, newArtist);
-                }
-
-                case 2 -> {
-                    System.out.print("What's the new Album?: ");
-                    String newAlbum = scanner.nextLine();
-                    updateTag(audioFile, FieldKey.ALBUM, newAlbum);
-                }
-
-                case 3 -> {
-                    System.out.print("What's the new Title?: ");
-                    String newTitle = scanner.nextLine();
-                    updateTag(audioFile, FieldKey.TITLE, newTitle);
-                }
-
-                case 4 -> {
-                    return getProperties(scanner, audioFile);
-                }
-
-                case 5 -> keepRunning = false;
-
-                case 6 -> {
-                    keepRunning = false;
-                    quit = true;
-                }
-
-                default -> System.out.println("Wrong input given...");
-            }
-        }
-        return quit;
-
-    }
 
     static void updateTag(
             AudioFile audioFile,
@@ -188,50 +196,11 @@ public class Main {
             audioFile.getTag().setField(field, value);
             audioFile.commit();
 
-            printHighlight();
-            System.out.println("Successfully updated.");
-            printHighlight();
+            printHighlight("Successfully updated.");
 
         } catch (Exception e) {
             System.out.println("Error: " + e.getMessage());
         }
-    }
-
-    static boolean modeOfModifying(Scanner scanner, AudioFile audioFile) {
-        boolean keepRunning = true;
-        boolean quit = false;
-
-
-
-        while (keepRunning) {
-            System.out.printf("""
-                            =========== %s ===========
-                            [v] View Tags
-                            [e] Edit Tags
-                            [n] Open New Track
-                            [q] Quit
-                            
-                            """, audioFile.getFile().getName());
-            System.out.print("Choice: ");
-            String option = scanner.nextLine();
-            switch (option) {
-                case "get", "v" -> {
-                    keepRunning = false;
-                    quit = getProperties(scanner, audioFile);
-                }
-                case "set", "e" -> {
-                    keepRunning = false;
-                    quit = setProperties(scanner, audioFile);
-                }
-                case "newTrack", "n" -> keepRunning = false;
-                case "quit", "q" -> quit = true;
-                default -> {
-                    System.out.println("Wrong input given...");
-                }
-            }
-        }
-
-        return quit;
     }
 
 
@@ -251,7 +220,7 @@ public class Main {
                 continue;
             }
 
-            quit = modeOfModifying(scanner, audioFile);
+            quit = trackMenu(scanner, audioFile);
 
             if (quit) {
                 System.out.println("Program closed.");
