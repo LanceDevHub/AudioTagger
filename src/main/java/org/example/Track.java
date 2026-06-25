@@ -6,7 +6,8 @@ import org.jaudiotagger.tag.FieldKey;
 
 import java.io.File;
 
-import static org.example.Main.printHighlight;
+
+
 
 public class Track {
 
@@ -47,13 +48,12 @@ public class Track {
         return audioFile.getFile();
     }
 
-    public void renameFileByTag() {
+    public String renameFileByTag() {
         String artist = audioFile.getTag().getFirst(FieldKey.ARTIST);
         String title = audioFile.getTag().getFirst(FieldKey.TITLE);
 
         if (artist.isBlank() || title.isBlank()) {
-            printHighlight("Artist and title must be set before renaming.");
-            return;
+            return "Artist and title must be set before renaming.";
         }
 
         // Windows does not accept those symbols
@@ -74,21 +74,22 @@ public class Track {
         );
 
         if (newFile.exists()) {
-            printHighlight("A file with that name already exists.");
-            return;
+            return "A file with that name already exists.";
+
         }
 
         boolean success = oldFile.renameTo(newFile);
 
         if (success) {
-            printHighlight("File renamed to: " + newFileName);
 
             try {
                 audioFile = AudioFileIO.read(newFile);
             } catch (Exception e) {
-                printHighlight("Failed to reload file: " + e.getMessage());
+                return "Failed to reload file.";
             }
-        }
 
+            return "File renamed to: " + newFileName;
+        }
+        return "Failed to rename file.";
     }
 }
