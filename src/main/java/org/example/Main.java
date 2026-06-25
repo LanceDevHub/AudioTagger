@@ -1,10 +1,6 @@
 package org.example;
 
-
-import org.jaudiotagger.audio.AudioFile;
 import org.jaudiotagger.audio.AudioFileIO;
-import org.jaudiotagger.tag.FieldKey;
-
 import java.io.File;
 import java.util.Scanner;
 import java.util.logging.LogManager;
@@ -49,7 +45,7 @@ public class Main {
     }
 
 
-    static AudioFile getAudioFile(Scanner scanner) {
+    static Track getTrack(Scanner scanner) {
         int choice;
 
         try {
@@ -76,7 +72,7 @@ public class Main {
                 return null;
             }
 
-            return AudioFileIO.read(files[choice - 1]);
+            return new Track(AudioFileIO.read(files[choice - 1]));
 
         } catch (Exception e) {
             System.out.println("Something went wrong: " + e.getMessage());
@@ -84,8 +80,7 @@ public class Main {
         }
     }
 
-    static boolean trackMenu(Scanner scanner, AudioFile audioFile) {
-        Track track = new Track(audioFile);
+    static boolean trackMenu(Scanner scanner, Track track) throws Exception {
         MenuMode mode = MenuMode.VIEW;
         boolean quit = false;
 
@@ -93,7 +88,6 @@ public class Main {
 
             if (mode == MenuMode.VIEW) {
 
-                assert audioFile != null;
                 System.out.printf("""
                     =========== VIEW TAGS: %s ===========
                     1) Artist   2) Album   3) Title
@@ -103,11 +97,10 @@ public class Main {
                     6) Rename File by Tag
                     7) Exit
 
-                    """, audioFile.getFile().getName());
+                    """, track.getFile().getName());
 
             } else {
 
-                assert audioFile != null;
                 System.out.printf("""
                     =========== EDIT TAGS: %s ===========
                     1) Artist   2) Album   3) Title
@@ -134,9 +127,7 @@ public class Main {
 
                     } else {
                         System.out.print("New Artist: ");
-                        updateTag(audioFile,
-                                FieldKey.ARTIST,
-                                scanner.nextLine());
+                        track.setArtist(scanner.nextLine());
                     }
                 }
 
@@ -148,9 +139,7 @@ public class Main {
 
                     } else {
                         System.out.print("New Album: ");
-                        updateTag(audioFile,
-                                FieldKey.ALBUM,
-                                scanner.nextLine());
+                        track.setAlbum(scanner.nextLine());
                     }
                 }
 
@@ -162,9 +151,7 @@ public class Main {
 
                     } else {
                         System.out.print("New Title: ");
-                        updateTag(audioFile,
-                                FieldKey.TITLE,
-                                scanner.nextLine());
+                        track.setTitle(scanner.nextLine());
                     }
                 }
 
@@ -179,7 +166,7 @@ public class Main {
                 }
 
                 case 6 -> {
-                    audioFile = renameFileByTag(audioFile); // rename file by Tag
+                    track.renameFileByTag(); // rename file by Tag
                 }
 
                 case 7 -> {
@@ -194,88 +181,27 @@ public class Main {
     }
 
 
-    static AudioFile renameFileByTag(AudioFile audioFile) {
-        String artist = audioFile.getTag().getFirst(FieldKey.ARTIST);
-        String title = audioFile.getTag().getFirst(FieldKey.TITLE);
-
-        if (artist.isBlank() || title.isBlank()) {
-            printHighlight("Artist and title must be set before renaming.");
-            return audioFile;
-        }
-
-        // Windows does not accept those symbols
-        artist = artist.replaceAll("[\\\\/:*?\"<>|]", "");
-        title = title.replaceAll("[\\\\/:*?\"<>|]", "");
-
-        File oldFile = audioFile.getFile();
-
-        String extension =
-                oldFile.getName().substring(oldFile.getName().lastIndexOf('.'));
-
-
-        String newFileName = artist + " - " + title + extension;
-
-        File newFile = new File(
-                oldFile.getParent(),
-                newFileName
-        );
-
-        if (newFile.exists()) {
-            printHighlight("A file with that name already exists.");
-            return audioFile;
-        }
-
-        boolean success = oldFile.renameTo(newFile);
-
-        if (success) {
-            printHighlight("File renamed to: " + newFileName);
-
-            try {
-                return AudioFileIO.read(newFile);
-            } catch (Exception e) {
-                printHighlight("Failed to reload file: " + e.getMessage());
-                return audioFile;
-            }
-        }
-
-        return audioFile;
-    }
-
-
-    static void updateTag(
-            AudioFile audioFile,
-            FieldKey field,
-            String value
-    ) {
-        try {
-            audioFile.getTag().setField(field, value);
-            audioFile.commit();
-
-            printHighlight("Successfully updated.");
-
-        } catch (Exception e) {
-            System.out.println("Error: " + e.getMessage());
-        }
-    }
 
 
 
-    static void main(String[] args) {
+
+    static void main(String[] args) throws Exception {
 
         LogManager.getLogManager().reset();
         Scanner scanner = new Scanner(System.in);
         boolean quit = false;
 
 
-        while (!quit) {
-            AudioFile audioFile = getAudioFile(scanner);
 
-            if (audioFile == null) {
+        while (!quit) {
+            Track track = getTrack(scanner);
+
+            if (track == null) {
                 System.out.println("Audio file was not found. Try again...");
                 continue;
             }
 
-            quit = trackMenu(scanner, audioFile);
+            quit = trackMenu(scanner, track);
 
             if (quit) {
                 System.out.println("Program closed.");
