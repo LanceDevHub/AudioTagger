@@ -85,7 +85,7 @@ public class Main {
     }
 
     static boolean trackMenu(Scanner scanner, AudioFile audioFile) {
-
+        Track track = new Track(audioFile);
         MenuMode mode = MenuMode.VIEW;
         boolean quit = false;
 
@@ -117,7 +117,7 @@ public class Main {
                     6) Rename File by Tag
                     7) Exit
 
-                    """, audioFile.getFile().getName());
+                    """, track.getFile().getName());
 
             }
 
@@ -128,7 +128,7 @@ public class Main {
 
                 case 1 -> {
                     if (mode == MenuMode.VIEW) {
-                        String currArtist = audioFile.getTag().getFirst(FieldKey.ARTIST);
+                        String currArtist = track.getArtist();
                         String message = "Artist of current song is: " + displayTag(currArtist);
                         printHighlight(message);
 
@@ -142,7 +142,7 @@ public class Main {
 
                 case 2 -> {
                     if (mode == MenuMode.VIEW) {
-                        String currAlbum = audioFile.getTag().getFirst(FieldKey.ALBUM);
+                        String currAlbum = track.getAlbum();
                         String message = "Album of current song is: " + displayTag(currAlbum);
                         printHighlight(message);
 
@@ -156,7 +156,7 @@ public class Main {
 
                 case 3 -> {
                     if (mode == MenuMode.VIEW) {
-                        String currTitle = audioFile.getTag().getFirst(FieldKey.TITLE);
+                        String currTitle = track.getTitle();
                         String message = "Title of current song is: " + displayTag(currTitle);
                         printHighlight(message);
 
