@@ -36,7 +36,7 @@ public class ConsoleUI {
         }
     }
 
-    public boolean trackMenu(Scanner scanner, Track track) throws Exception {
+    public boolean trackMenu(Scanner scanner, Track track) {
         MenuMode mode = MenuMode.VIEW;
         boolean quit = false;
 

@@ -2,6 +2,8 @@ package org.example;
 
 import org.jaudiotagger.audio.AudioFile;
 import org.jaudiotagger.audio.AudioFileIO;
+import org.jaudiotagger.audio.exceptions.CannotWriteException;
+import org.jaudiotagger.tag.FieldDataInvalidException;
 import org.jaudiotagger.tag.FieldKey;
 
 import java.io.File;
@@ -29,19 +31,42 @@ public class Track {
         return audioFile.getTag().getFirst(FieldKey.TITLE);
     }
 
-    public void setArtist(String artist) throws Exception {
-        audioFile.getTag().setField(FieldKey.ARTIST, artist);
-        audioFile.commit();
+    public void setArtist(String artist) {
+        try {
+            audioFile.getTag().setField(FieldKey.ARTIST, artist);
+            audioFile.commit();
+
+        } catch (FieldDataInvalidException e) {
+            throw new IllegalArgumentException("Invalid artist name.", e);
+
+        } catch (CannotWriteException e) {
+            throw new IllegalStateException("Could not write changes to the audio file.", e);
+        }
     }
 
-    public void setAlbum(String album) throws Exception {
-        audioFile.getTag().setField(FieldKey.ALBUM, album);
-        audioFile.commit();
+    public void setAlbum(String album){
+        try {
+            audioFile.getTag().setField(FieldKey.ALBUM, album);
+            audioFile.commit();
+        } catch (FieldDataInvalidException e) {
+            throw new IllegalArgumentException("Invalid album name.", e);
+
+        } catch (CannotWriteException e) {
+            throw new IllegalStateException("Could not write changes to the audio file.", e);
+        }
     }
 
-    public void setTitle(String title) throws Exception {
-        audioFile.getTag().setField(FieldKey.TITLE, title);
-        audioFile.commit();
+    public void setTitle(String title) {
+        try {
+            audioFile.getTag().setField(FieldKey.TITLE, title);
+            audioFile.commit();
+        } catch (FieldDataInvalidException e) {
+            throw new IllegalArgumentException("Invalid title name.", e);
+
+        } catch (CannotWriteException e) {
+            throw new IllegalStateException("Could not write changes to the audio file.", e);
+        }
+
     }
 
     public File getFile() {
