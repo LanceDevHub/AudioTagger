@@ -5,10 +5,20 @@ import org.jaudiotagger.audio.AudioFileIO;
 import java.io.File;
 import java.util.Scanner;
 
+/**
+ * Handles loading audio tracks from the configured directory.
+ * Allows the user to select a track and returns it as a Track object.
+ */
 public class TrackManager {
     private static final String FILEFOLDER = "src/demoTracks";
 
-
+    /**
+     * Displays all available tracks and loads the selected one.
+     *
+     * @param scanner scanner used for user input
+     * @param ui console user interface
+     * @return the selected Track or null if loading failed
+     */
     public Track getTrack(Scanner scanner, ConsoleUI ui) {
         int choice;
 
@@ -23,6 +33,7 @@ public class TrackManager {
 
             System.out.println("=========== AVAILABLE TRACKS ===========");
 
+            // Display all available audio files.
             for (int i = 0; i < files.length; i++) {
                 System.out.println((i + 1) + ") " + files[i].getName());
             }

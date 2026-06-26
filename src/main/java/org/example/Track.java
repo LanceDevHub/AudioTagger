@@ -9,12 +9,19 @@ import org.jaudiotagger.tag.FieldKey;
 import java.io.File;
 
 
-
-
+/**
+ * Represents a single audio track.
+ * Provides methods for reading and modifying audio metadata.
+ */
 public class Track {
 
     private AudioFile audioFile;
 
+    /**
+     * Creates a Track object from an AudioFile.
+     *
+     * @param audioFile loaded audio file
+     */
     Track(AudioFile audioFile) {
         this.audioFile = audioFile;
     }
@@ -94,7 +101,7 @@ public class Track {
                 return "Artist and title must be set before renaming.";
             }
 
-            // Windows does not accept those symbols
+            // Remove characters that are not allowed in Windows filenames.
             artist = artist.replaceAll("[\\\\/:*?\"<>|]", "");
             title = title.replaceAll("[\\\\/:*?\"<>|]", "");
 

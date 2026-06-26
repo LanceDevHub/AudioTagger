@@ -6,14 +6,13 @@ import java.util.logging.LogManager;
 
 
 public class Main {
-
-
-
-
     static void main(String[] args) {
 
         ConsoleUI ui = new ConsoleUI();
         TrackManager trackManager = new TrackManager();
+        Track track;
+        // Disable default logging to prevent unnecessary library log messages
+        // from being printed to the console.
         LogManager.getLogManager().reset();
         Scanner scanner = new Scanner(System.in);
         boolean quit = false;
@@ -21,7 +20,7 @@ public class Main {
 
 
         while (!quit) {
-            Track track = trackManager.getTrack(scanner, ui);
+            track = trackManager.getTrack(scanner, ui);
 
             if (track == null) {
                 System.out.println("Audio file was not found. Try again...");

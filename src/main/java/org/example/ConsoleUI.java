@@ -2,13 +2,22 @@ package org.example;
 
 import java.util.Scanner;
 
+/**
+ * Handles all console input and output.
+ * Displays menus and processes user interaction.
+ */
 public class ConsoleUI {
 
-    enum MenuMode {
+    private enum MenuMode {
         VIEW,
         EDIT
     }
 
+    /**
+     * Prints a message surrounded by separators to improve readability.
+     *
+     * @param str message to display
+     */
     public void printHighlight(String str) {
         System.out.println("********************************************************************");
         System.out.println(str);
@@ -19,6 +28,12 @@ public class ConsoleUI {
         return value.isBlank() ? "not set" : value;
     }
 
+    /**
+     * Reads an integer from the console and keeps asking until the input is valid.
+     *
+     * @param scanner scanner used for reading user input
+     * @return valid integer entered by the user
+     */
     public int getIntInput(Scanner scanner) {
 
         while (true) {
@@ -36,6 +51,13 @@ public class ConsoleUI {
         }
     }
 
+    /**
+     * Displays the track menu and processes user actions.
+     *
+     * @param scanner scanner used for reading user input
+     * @param track currently selected track
+     * @return true if the user wants to exit the program, false otherwise
+     */
     public boolean trackMenu(Scanner scanner, Track track) {
         MenuMode mode = MenuMode.VIEW;
         boolean quit = false;
@@ -118,15 +140,15 @@ public class ConsoleUI {
                 }
 
                 case 5 -> {
-                    return false; // open new track
+                    return false;
                 }
 
                 case 6 -> {
-                    printHighlight(track.renameFileByTag()); // rename file by Tag
+                    printHighlight(track.renameFileByTag());
                 }
 
                 case 7 -> {
-                    return true; // quit
+                    return true;
                 }
 
                 default -> printHighlight("Invalid option selected.");
