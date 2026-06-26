@@ -83,7 +83,7 @@ public class ConsoleUI {
 
                     } else {
                         System.out.print("New Artist: ");
-                        track.setArtist(scanner.nextLine());
+                        printHighlight(track.setArtist(scanner.nextLine()));
                     }
                 }
 
@@ -95,7 +95,7 @@ public class ConsoleUI {
 
                     } else {
                         System.out.print("New Album: ");
-                        track.setAlbum(scanner.nextLine());
+                        printHighlight(track.setAlbum(scanner.nextLine()));
                     }
                 }
 
@@ -107,7 +107,7 @@ public class ConsoleUI {
 
                     } else {
                         System.out.print("New Title: ");
-                        track.setTitle(scanner.nextLine());
+                        printHighlight(track.setTitle(scanner.nextLine()));
                     }
                 }
 
