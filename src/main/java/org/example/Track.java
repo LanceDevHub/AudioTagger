@@ -61,7 +61,7 @@ public class Track {
             return "The audio file could not be written.";
 
         } catch (Exception e) {
-            return "An unexpected error occurred while updating the artist.";
+            return "An unexpected error occurred while updating the album.";
         }
     }
 
@@ -78,7 +78,7 @@ public class Track {
                 return "The audio file could not be written.";
 
             } catch (Exception e) {
-                return "An unexpected error occurred while updating the artist.";
+                return "An unexpected error occurred while updating the title.";
             }
         }
 
